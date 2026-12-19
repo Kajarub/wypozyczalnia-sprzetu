@@ -9,16 +9,18 @@ public class Wypozyczenie extends Encja<IdWypozyczenia> {
     public static final int MAKSYMALNA_LICZBA_POZYCJI = 3;
 
     private final IdKlienta idKlienta;
+    private final TypKlienta typKlienta;
     private final OkresWypozyczenia okres;
     private final List<PozycjaWypozyczenia> pozycje = new ArrayList<>();
     private StatusWypozyczenia status = StatusWypozyczenia.AKTYWNE;
 
-    public Wypozyczenie(IdWypozyczenia id, IdKlienta idKlienta, OkresWypozyczenia okres) {
+    public Wypozyczenie(IdWypozyczenia id, Klient klient, OkresWypozyczenia okres) {
         super(id);
-        if (idKlienta == null || okres == null) {
+        if (klient == null || okres == null) {
             throw new WyjatekDomenowy("Wypożyczenie wymaga klienta i okresu");
         }
-        this.idKlienta = idKlienta;
+        this.idKlienta = klient.id();
+        this.typKlienta = klient.typ();
         this.okres = okres;
     }
 
@@ -36,6 +38,18 @@ public class Wypozyczenie extends Encja<IdWypozyczenia> {
             throw new WyjatekDomenowy("Sprzęt " + pozycja.idSprzetu() + " jest już w tym wypożyczeniu");
         }
         pozycje.add(pozycja);
+    }
+
+    // Koszt: suma stawek dziennych razy liczba dni, student ma 20% rabatu
+    public Pieniadze koszt() {
+        Pieniadze suma = Pieniadze.ZERO;
+        for (PozycjaWypozyczenia pozycja : pozycje) {
+            suma = suma.dodaj(pozycja.stawkaDzienna().razy(okres.liczbaDni()));
+        }
+        if (typKlienta == TypKlienta.STUDENT) {
+            suma = suma.procent(80);
+        }
+        return suma;
     }
 
     public IdKlienta idKlienta() {

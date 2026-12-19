@@ -13,7 +13,12 @@ class WypozyczenieTest {
     private static final LocalDate START = LocalDate.of(2027, 1, 10);
 
     private Wypozyczenie noweWypozyczenie() {
-        return new Wypozyczenie(new IdWypozyczenia("W1"), new IdKlienta("K1"),
+        return noweWypozyczenie(TypKlienta.STANDARDOWY);
+    }
+
+    private Wypozyczenie noweWypozyczenie(TypKlienta typ) {
+        Klient klient = new Klient(new IdKlienta("K1"), "Anna Nowak", typ);
+        return new Wypozyczenie(new IdWypozyczenia("W1"), klient,
                 new OkresWypozyczenia(START, START.plusDays(3)));
     }
 
@@ -75,5 +80,30 @@ class WypozyczenieTest {
         // when / then
         assertThrows(UnsupportedOperationException.class,
                 () -> w.pozycje().add(pozycja("S9")));
+    }
+
+    @Test
+    @DisplayName("Koszt to suma stawek razy liczba dni")
+    void kosztDlaKlientaStandardowego() {
+        // given
+        Wypozyczenie w = noweWypozyczenie(TypKlienta.STANDARDOWY);
+        w.dodajPozycje(pozycja("S1"));
+        w.dodajPozycje(pozycja("S2"));
+        // when
+        Pieniadze koszt = w.koszt();
+        // then: 2 x 40 zł x 3 dni
+        assertEquals(Pieniadze.zlote("240"), koszt);
+    }
+
+    @Test
+    @DisplayName("Student płaci o 20% mniej")
+    void kosztDlaStudentaZRabatem() {
+        // given
+        Wypozyczenie w = noweWypozyczenie(TypKlienta.STUDENT);
+        w.dodajPozycje(pozycja("S1"));
+        // when
+        Pieniadze koszt = w.koszt();
+        // then: 40 zł x 3 dni = 120 zł, minus 20%
+        assertEquals(Pieniadze.zlote("96"), koszt);
     }
 }
