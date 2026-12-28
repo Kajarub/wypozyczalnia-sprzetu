@@ -17,9 +17,13 @@ class WypozyczenieTest {
     }
 
     private Wypozyczenie noweWypozyczenie(TypKlienta typ) {
+        return noweWypozyczenie(typ, 3);
+    }
+
+    private Wypozyczenie noweWypozyczenie(TypKlienta typ, int dni) {
         Klient klient = new Klient(new IdKlienta("K1"), "Anna Nowak", typ);
         return new Wypozyczenie(new IdWypozyczenia("W1"), klient,
-                new OkresWypozyczenia(START, START.plusDays(3)));
+                new OkresWypozyczenia(START, START.plusDays(dni)));
     }
 
     private PozycjaWypozyczenia pozycja(String idSprzetu) {
@@ -105,5 +109,39 @@ class WypozyczenieTest {
         Pieniadze koszt = w.koszt();
         // then: 40 zł x 3 dni = 120 zł, minus 20%
         assertEquals(Pieniadze.zlote("96"), koszt);
+    }
+
+    @Test
+    @DisplayName("Wypożyczenie od 7 dni ma 10% rabatu")
+    void kosztOdSiedmiuDniZRabatem() {
+        // given
+        Wypozyczenie w = noweWypozyczenie(TypKlienta.STANDARDOWY, 7);
+        w.dodajPozycje(pozycja("S1"));
+        // when
+        Pieniadze koszt = w.koszt();
+        // then: 40 zł x 7 dni = 280 zł, minus 10%
+        assertEquals(Pieniadze.zlote("252"), koszt);
+    }
+
+    @Test
+    @DisplayName("Student na 7 dni dostaje oba rabaty")
+    void studentOdSiedmiuDniMaObaRabaty() {
+        // given
+        Wypozyczenie w = noweWypozyczenie(TypKlienta.STUDENT, 7);
+        w.dodajPozycje(pozycja("S1"));
+        // when
+        Pieniadze koszt = w.koszt();
+        // then: 280 zł, minus 20% = 224 zł, minus 10% = 201.60 zł
+        assertEquals(Pieniadze.zlote("201.60"), koszt);
+    }
+
+    @Test
+    @DisplayName("Wypożyczenie na 6 dni nie ma rabatu długoterminowego")
+    void kosztSzesciuDniBezRabatu() {
+        // given
+        Wypozyczenie w = noweWypozyczenie(TypKlienta.STANDARDOWY, 6);
+        w.dodajPozycje(pozycja("S1"));
+        // when / then
+        assertEquals(Pieniadze.zlote("240"), w.koszt());
     }
 }

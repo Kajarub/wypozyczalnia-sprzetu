@@ -40,7 +40,7 @@ public class Wypozyczenie extends Encja<IdWypozyczenia> {
         pozycje.add(pozycja);
     }
 
-    // Koszt: suma stawek dziennych razy liczba dni, student ma 20% rabatu
+    // Koszt: suma stawek dziennych razy liczba dni, student ma 20% rabatu, od 7 dni 10% rabatu
     public Pieniadze koszt() {
         Pieniadze suma = Pieniadze.ZERO;
         for (PozycjaWypozyczenia pozycja : pozycje) {
@@ -48,6 +48,9 @@ public class Wypozyczenie extends Encja<IdWypozyczenia> {
         }
         if (typKlienta == TypKlienta.STUDENT) {
             suma = suma.procent(80);
+        }
+        if (okres.liczbaDni() >= 7) {
+            suma = suma.procent(90);
         }
         return suma;
     }
