@@ -8,6 +8,7 @@ import pl.wsb.wypozyczalnia.domena.Klient;
 import pl.wsb.wypozyczalnia.domena.OkresWypozyczenia;
 import pl.wsb.wypozyczalnia.domena.TypKlienta;
 import pl.wsb.wypozyczalnia.domena.Wypozyczenie;
+import pl.wsb.wypozyczalnia.domena.cennik.PolitykaStandardowa;
 
 import java.time.LocalDate;
 
@@ -23,7 +24,7 @@ class RepozytoriumWypozyczenWPamieciTest {
 
     private Wypozyczenie wypozyczenie(String id, Klient klient) {
         return new Wypozyczenie(new IdWypozyczenia(id), klient,
-                new OkresWypozyczenia(START, START.plusDays(2)));
+                new OkresWypozyczenia(START, START.plusDays(2)), new PolitykaStandardowa());
     }
 
     @Test

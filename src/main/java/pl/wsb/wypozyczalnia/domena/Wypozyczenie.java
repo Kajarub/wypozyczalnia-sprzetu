@@ -1,5 +1,7 @@
 package pl.wsb.wypozyczalnia.domena;
 
+import pl.wsb.wypozyczalnia.domena.cennik.PolitykaCenowa;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,19 +11,19 @@ public class Wypozyczenie extends Encja<IdWypozyczenia> {
     public static final int MAKSYMALNA_LICZBA_POZYCJI = 3;
 
     private final IdKlienta idKlienta;
-    private final TypKlienta typKlienta;
     private final OkresWypozyczenia okres;
+    private final PolitykaCenowa politykaCenowa;
     private final List<PozycjaWypozyczenia> pozycje = new ArrayList<>();
     private StatusWypozyczenia status = StatusWypozyczenia.AKTYWNE;
 
-    public Wypozyczenie(IdWypozyczenia id, Klient klient, OkresWypozyczenia okres) {
+    public Wypozyczenie(IdWypozyczenia id, Klient klient, OkresWypozyczenia okres, PolitykaCenowa politykaCenowa) {
         super(id);
-        if (klient == null || okres == null) {
-            throw new WyjatekDomenowy("Wypożyczenie wymaga klienta i okresu");
+        if (klient == null || okres == null || politykaCenowa == null) {
+            throw new WyjatekDomenowy("Wypożyczenie wymaga klienta, okresu i polityki cenowej");
         }
         this.idKlienta = klient.id();
-        this.typKlienta = klient.typ();
         this.okres = okres;
+        this.politykaCenowa = politykaCenowa;
     }
 
     public void dodajPozycje(PozycjaWypozyczenia pozycja) {
@@ -40,19 +42,9 @@ public class Wypozyczenie extends Encja<IdWypozyczenia> {
         pozycje.add(pozycja);
     }
 
-    // Koszt: suma stawek dziennych razy liczba dni, student ma 20% rabatu, od 7 dni 10% rabatu
+    // Agregat nie zna rabatów: koszt liczy wybrana polityka cenowa
     public Pieniadze koszt() {
-        Pieniadze suma = Pieniadze.ZERO;
-        for (PozycjaWypozyczenia pozycja : pozycje) {
-            suma = suma.dodaj(pozycja.stawkaDzienna().razy(okres.liczbaDni()));
-        }
-        if (typKlienta == TypKlienta.STUDENT) {
-            suma = suma.procent(80);
-        }
-        if (okres.liczbaDni() >= 7) {
-            suma = suma.procent(90);
-        }
-        return suma;
+        return politykaCenowa.koszt(pozycje(), okres.liczbaDni());
     }
 
     public IdKlienta idKlienta() {
