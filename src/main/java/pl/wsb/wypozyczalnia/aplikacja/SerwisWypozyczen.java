@@ -58,6 +58,10 @@ public class SerwisWypozyczen {
         return sprzet.dostepne();
     }
 
+    public List<Sprzet> calySprzet() {
+        return sprzet.wszystkie();
+    }
+
     public List<Wypozyczenie> wypozyczeniaKlienta(IdKlienta idKlienta) {
         klienci.pobierz(idKlienta);
         return wypozyczenia.wszystkie().stream()

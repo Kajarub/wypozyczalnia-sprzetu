@@ -6,6 +6,7 @@ import pl.wsb.wypozyczalnia.domena.IdKlienta;
 import pl.wsb.wypozyczalnia.domena.IdSprzetu;
 import pl.wsb.wypozyczalnia.domena.IdWypozyczenia;
 import pl.wsb.wypozyczalnia.domena.OkresWypozyczenia;
+import pl.wsb.wypozyczalnia.domena.Sprzet;
 import pl.wsb.wypozyczalnia.domena.WyjatekDomenowy;
 import pl.wsb.wypozyczalnia.domena.Wypozyczenie;
 
@@ -38,6 +39,8 @@ public class KonsolaAplikacji {
             wyjscie.println("=== Wypożyczalnia sprzętu sportowego ===");
             wyjscie.println("1. Wypożycz sprzęt");
             wyjscie.println("2. Zwróć sprzęt");
+            wyjscie.println("3. Lista sprzętu");
+            wyjscie.println("4. Historia klienta");
             wyjscie.println("0. Wyjście");
             String opcja = wczytaj("Wybierz opcję: ");
             dziala = obsluz(opcja);
@@ -62,6 +65,23 @@ public class KonsolaAplikacji {
                     LocalDate data = LocalDate.parse(wczytaj("Data zwrotu (RRRR-MM-DD): "));
                     Wypozyczenie w = serwisZwrotow.zwroc(id, data);
                     wyjscie.println("Zwrócono " + w.id() + ". Kara: " + w.kara() + ", do zapłaty: " + w.naleznosc());
+                }
+                case "3" -> {
+                    for (Sprzet s : serwisWypozyczen.calySprzet()) {
+                        wyjscie.println(s.id() + " | " + s.nazwa() + " | " + s.stawkaDzienna() + "/dzień | "
+                                + s.status() + " | wypożyczeń: " + s.liczbaWypozyczen());
+                    }
+                }
+                case "4" -> {
+                    IdKlienta klient = new IdKlienta(wczytaj("Id klienta (np. K1): "));
+                    List<Wypozyczenie> historia = serwisWypozyczen.wypozyczeniaKlienta(klient);
+                    if (historia.isEmpty()) {
+                        wyjscie.println("Klient " + klient + " nie ma jeszcze wypożyczeń");
+                    }
+                    for (Wypozyczenie w : historia) {
+                        wyjscie.println(w.id() + " | " + w.okres().poczatek() + " - " + w.okres().koniec() + " | "
+                                + w.status() + " | koszt: " + w.koszt() + " | do zapłaty: " + w.naleznosc());
+                    }
                 }
                 case "0" -> {
                     wyjscie.println("Do zobaczenia!");

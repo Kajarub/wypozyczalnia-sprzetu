@@ -56,4 +56,25 @@ class KonsolaAplikacjiTest {
         // then
         assertTrue(wynik.contains("Błąd: Sprzęt S5 jest niedostępny"));
     }
+
+    @Test
+    @DisplayName("Lista sprzętu pokazuje status każdej sztuki")
+    void listaSprzetuPokazujeStatus() {
+        // when
+        String wynik = uruchom("3", "0");
+        // then
+        assertTrue(wynik.contains("S1 | Narty Atomic 170 | 60.00 zł/dzień | DOSTEPNY"));
+        assertTrue(wynik.contains("S5 | Narty Rossignol 160 | 55.00 zł/dzień | W_SERWISIE"));
+    }
+
+    @Test
+    @DisplayName("Historia klienta pokazuje jego wypożyczenia")
+    void historiaKlienta() {
+        // when: K1 wypożycza S1, potem sprawdzamy historię K1 i K3
+        String wynik = uruchom("1", "K1", "S1", "2027-01-10", "2027-01-13",
+                "4", "K1", "4", "K3", "0");
+        // then
+        assertTrue(wynik.contains("W1 | 2027-01-10 - 2027-01-13 | AKTYWNE | koszt: 180.00 zł"));
+        assertTrue(wynik.contains("Klient K3 nie ma jeszcze wypożyczeń"));
+    }
 }
