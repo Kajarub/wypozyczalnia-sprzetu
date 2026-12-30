@@ -2,101 +2,58 @@ package pl.wsb.wypozyczalnia.ui;
 
 import pl.wsb.wypozyczalnia.aplikacja.SerwisWypozyczen;
 import pl.wsb.wypozyczalnia.aplikacja.SerwisZwrotow;
-import pl.wsb.wypozyczalnia.domena.IdKlienta;
-import pl.wsb.wypozyczalnia.domena.IdSprzetu;
-import pl.wsb.wypozyczalnia.domena.IdWypozyczenia;
-import pl.wsb.wypozyczalnia.domena.OkresWypozyczenia;
-import pl.wsb.wypozyczalnia.domena.Sprzet;
 import pl.wsb.wypozyczalnia.domena.WyjatekDomenowy;
-import pl.wsb.wypozyczalnia.domena.Wypozyczenie;
+import pl.wsb.wypozyczalnia.ui.polecenia.Polecenie;
+import pl.wsb.wypozyczalnia.ui.polecenia.PolecenieHistoriaKlienta;
+import pl.wsb.wypozyczalnia.ui.polecenia.PolecenieListaSprzetu;
+import pl.wsb.wypozyczalnia.ui.polecenia.PolecenieWypozycz;
+import pl.wsb.wypozyczalnia.ui.polecenia.PolecenieZwroc;
 
 import java.io.PrintStream;
-import java.time.LocalDate;
-import java.util.Arrays;
-import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Scanner;
 
-// Interfejs użytkownika w konsoli: tylko wczytuje dane i wywołuje serwisy aplikacji
+// Interfejs użytkownika w konsoli: wyświetla menu i uruchamia wybrane polecenie
 public class KonsolaAplikacji {
 
-    private final Scanner wejscie;
-    private final PrintStream wyjscie;
-    private final SerwisWypozyczen serwisWypozyczen;
-    private final SerwisZwrotow serwisZwrotow;
+    private final Konsola konsola;
+    private final Map<String, Polecenie> polecenia = new LinkedHashMap<>();
 
     public KonsolaAplikacji(Scanner wejscie, PrintStream wyjscie,
                             SerwisWypozyczen serwisWypozyczen, SerwisZwrotow serwisZwrotow) {
-        this.wejscie = wejscie;
-        this.wyjscie = wyjscie;
-        this.serwisWypozyczen = serwisWypozyczen;
-        this.serwisZwrotow = serwisZwrotow;
+        this.konsola = new Konsola(wejscie, wyjscie);
+        polecenia.put("1", new PolecenieWypozycz(konsola, serwisWypozyczen));
+        polecenia.put("2", new PolecenieZwroc(konsola, serwisZwrotow));
+        polecenia.put("3", new PolecenieListaSprzetu(konsola, serwisWypozyczen));
+        polecenia.put("4", new PolecenieHistoriaKlienta(konsola, serwisWypozyczen));
     }
 
     public void uruchom() {
-        boolean dziala = true;
-        while (dziala) {
-            wyjscie.println();
-            wyjscie.println("=== Wypożyczalnia sprzętu sportowego ===");
-            wyjscie.println("1. Wypożycz sprzęt");
-            wyjscie.println("2. Zwróć sprzęt");
-            wyjscie.println("3. Lista sprzętu");
-            wyjscie.println("4. Historia klienta");
-            wyjscie.println("0. Wyjście");
-            String opcja = wczytaj("Wybierz opcję: ");
-            dziala = obsluz(opcja);
-        }
-    }
-
-    private boolean obsluz(String opcja) {
-        try {
-            switch (opcja) {
-                case "1" -> {
-                    IdKlienta klient = new IdKlienta(wczytaj("Id klienta (np. K1): "));
-                    List<IdSprzetu> sprzet = Arrays.stream(wczytaj("Id sprzętu po przecinku (np. S1,S3): ").split(","))
-                            .map(IdSprzetu::new)
-                            .toList();
-                    LocalDate od = LocalDate.parse(wczytaj("Data początku (RRRR-MM-DD): "));
-                    LocalDate doDnia = LocalDate.parse(wczytaj("Planowana data zwrotu (RRRR-MM-DD): "));
-                    Wypozyczenie w = serwisWypozyczen.wypozycz(klient, sprzet, new OkresWypozyczenia(od, doDnia));
-                    wyjscie.println("Utworzono wypożyczenie " + w.id() + ", koszt: " + w.koszt());
-                }
-                case "2" -> {
-                    IdWypozyczenia id = new IdWypozyczenia(wczytaj("Id wypożyczenia (np. W1): "));
-                    LocalDate data = LocalDate.parse(wczytaj("Data zwrotu (RRRR-MM-DD): "));
-                    Wypozyczenie w = serwisZwrotow.zwroc(id, data);
-                    wyjscie.println("Zwrócono " + w.id() + ". Kara: " + w.kara() + ", do zapłaty: " + w.naleznosc());
-                }
-                case "3" -> {
-                    for (Sprzet s : serwisWypozyczen.calySprzet()) {
-                        wyjscie.println(s.id() + " | " + s.nazwa() + " | " + s.stawkaDzienna() + "/dzień | "
-                                + s.status() + " | wypożyczeń: " + s.liczbaWypozyczen());
-                    }
-                }
-                case "4" -> {
-                    IdKlienta klient = new IdKlienta(wczytaj("Id klienta (np. K1): "));
-                    List<Wypozyczenie> historia = serwisWypozyczen.wypozyczeniaKlienta(klient);
-                    if (historia.isEmpty()) {
-                        wyjscie.println("Klient " + klient + " nie ma jeszcze wypożyczeń");
-                    }
-                    for (Wypozyczenie w : historia) {
-                        wyjscie.println(w.id() + " | " + w.okres().poczatek() + " - " + w.okres().koniec() + " | "
-                                + w.status() + " | koszt: " + w.koszt() + " | do zapłaty: " + w.naleznosc());
-                    }
-                }
-                case "0" -> {
-                    wyjscie.println("Do zobaczenia!");
-                    return false;
-                }
-                default -> wyjscie.println("Nieznana opcja: " + opcja);
+        while (true) {
+            konsola.wypisz("");
+            konsola.wypisz("=== Wypożyczalnia sprzętu sportowego ===");
+            polecenia.forEach((klawisz, polecenie) -> konsola.wypisz(klawisz + ". " + polecenie.opis()));
+            konsola.wypisz("0. Wyjście");
+            String opcja = konsola.wczytaj("Wybierz opcję: ");
+            if (opcja.equals("0")) {
+                konsola.wypisz("Do zobaczenia!");
+                return;
             }
-        } catch (WyjatekDomenowy e) {
-            wyjscie.println("Błąd: " + e.getMessage());
+            wykonaj(opcja);
         }
-        return true;
     }
 
-    private String wczytaj(String pytanie) {
-        wyjscie.print(pytanie);
-        return wejscie.hasNextLine() ? wejscie.nextLine().trim() : "0";
+    private void wykonaj(String opcja) {
+        Polecenie polecenie = polecenia.get(opcja);
+        if (polecenie == null) {
+            konsola.wypisz("Nieznana opcja: " + opcja);
+            return;
+        }
+        try {
+            polecenie.wykonaj();
+        } catch (WyjatekDomenowy e) {
+            konsola.wypisz("Błąd: " + e.getMessage());
+        }
     }
 }
