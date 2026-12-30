@@ -3,6 +3,8 @@ package pl.wsb.wypozyczalnia.domena;
 // Encja: egzemplarz sprzętu ze stawką dzienną i statusem dostępności
 public class Sprzet extends Encja<IdSprzetu> {
 
+    public static final int WYPOZYCZEN_DO_SERWISU = 5;
+
     private final String nazwa;
     private final Pieniadze stawkaDzienna;
     private StatusSprzetu status;
@@ -34,6 +36,20 @@ public class Sprzet extends Encja<IdSprzetu> {
         }
         status = StatusSprzetu.DOSTEPNY;
         liczbaWypozyczen++;
+    }
+
+    // R10: po każdych 5 wypożyczeniach sprzęt wymaga serwisu
+    public boolean wymagaSerwisu() {
+        return status == StatusSprzetu.DOSTEPNY
+                && liczbaWypozyczen > 0
+                && liczbaWypozyczen % WYPOZYCZEN_DO_SERWISU == 0;
+    }
+
+    public void przekazDoSerwisu() {
+        if (status != StatusSprzetu.DOSTEPNY) {
+            throw new WyjatekDomenowy("Do serwisu można przekazać tylko dostępny sprzęt, " + id() + " ma status " + status);
+        }
+        status = StatusSprzetu.W_SERWISIE;
     }
 
     public boolean czyDostepny() {
