@@ -32,8 +32,8 @@ public class PolecenieWypozycz implements Polecenie {
         List<IdSprzetu> sprzet = Arrays.stream(konsola.wczytaj("Id sprzętu po przecinku (np. S1,S3): ").split(","))
                 .map(IdSprzetu::new)
                 .toList();
-        LocalDate od = LocalDate.parse(konsola.wczytaj("Data początku (RRRR-MM-DD): "));
-        LocalDate doDnia = LocalDate.parse(konsola.wczytaj("Planowana data zwrotu (RRRR-MM-DD): "));
+        LocalDate od = konsola.wczytajDate("Data początku (RRRR-MM-DD): ");
+        LocalDate doDnia = konsola.wczytajDate("Planowana data zwrotu (RRRR-MM-DD): ");
         Wypozyczenie w = serwis.wypozycz(klient, sprzet, new OkresWypozyczenia(od, doDnia));
         konsola.wypisz("Utworzono wypożyczenie " + w.id() + ", koszt: " + w.koszt());
     }

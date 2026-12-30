@@ -46,13 +46,17 @@ public class KonsolaAplikacji {
 
     private void wykonaj(String opcja) {
         Polecenie polecenie = polecenia.get(opcja);
+        if (opcja.isBlank()) {
+            konsola.wypisz("Nie wybrano opcji, wpisz numer z menu");
+            return;
+        }
         if (polecenie == null) {
             konsola.wypisz("Nieznana opcja: " + opcja);
             return;
         }
         try {
             polecenie.wykonaj();
-        } catch (WyjatekDomenowy e) {
+        } catch (WyjatekDomenowy | NiepoprawneDaneWyjatek e) {
             konsola.wypisz("Błąd: " + e.getMessage());
         }
     }

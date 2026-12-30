@@ -77,4 +77,33 @@ class KonsolaAplikacjiTest {
         assertTrue(wynik.contains("W1 | 2027-01-10 - 2027-01-13 | AKTYWNE | koszt: 180.00 zł"));
         assertTrue(wynik.contains("Klient K3 nie ma jeszcze wypożyczeń"));
     }
+
+    @Test
+    @DisplayName("Zła data nie przerywa programu i wraca do menu")
+    void zlaDataWracaDoMenu() {
+        // when: data słownie, potem lista sprzętu
+        String wynik = uruchom("1", "K1", "S1", "jutro", "3", "0");
+        // then
+        assertTrue(wynik.contains("Błąd: Niepoprawna data \"jutro\", użyj formatu RRRR-MM-DD"));
+        assertTrue(wynik.contains("S1 | Narty Atomic 170 | 60.00 zł/dzień | DOSTEPNY"));
+    }
+
+    @Test
+    @DisplayName("Litery zamiast numeru opcji i pusta opcja dają komunikat")
+    void nieznanaIPustaOpcja() {
+        // when
+        String wynik = uruchom("abc", "", "0");
+        // then
+        assertTrue(wynik.contains("Nieznana opcja: abc"));
+        assertTrue(wynik.contains("Nie wybrano opcji, wpisz numer z menu"));
+    }
+
+    @Test
+    @DisplayName("Puste id klienta daje komunikat błędu")
+    void pusteIdKlienta() {
+        // when
+        String wynik = uruchom("4", "", "0");
+        // then
+        assertTrue(wynik.contains("Błąd: Identyfikator klienta nie może być pusty"));
+    }
 }

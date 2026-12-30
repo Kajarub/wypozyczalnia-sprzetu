@@ -25,7 +25,7 @@ public class PolecenieZwroc implements Polecenie {
     @Override
     public void wykonaj() {
         IdWypozyczenia id = new IdWypozyczenia(konsola.wczytaj("Id wypożyczenia (np. W1): "));
-        LocalDate data = LocalDate.parse(konsola.wczytaj("Data zwrotu (RRRR-MM-DD): "));
+        LocalDate data = konsola.wczytajDate("Data zwrotu (RRRR-MM-DD): ");
         Wypozyczenie w = serwis.zwroc(id, data);
         konsola.wypisz("Zwrócono " + w.id() + ". Kara: " + w.kara() + ", do zapłaty: " + w.naleznosc());
     }
